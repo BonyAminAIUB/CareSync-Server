@@ -1,19 +1,35 @@
 {
-  "name": "caresync-project",
+  "name": "caresync-server",
   "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
+  "private": true,
+  "description": "CareSync telehealth & specialist care booking platform — Express REST API",
   "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "keywords": [
+    "caresync",
+    "telehealth",
+    "express",
+    "mongodb",
+    "stripe",
+    "gemini"
+  ],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "mongodb": "^8.0.0"
+    "jose": "^6.3.1",
+    "mongodb": "^8.0.0",
+    "stripe": "^23.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

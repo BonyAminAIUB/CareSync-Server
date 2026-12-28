@@ -32,3 +32,8 @@ Thumbs.db
 coverage/
 tmp/
 uploads/
+# Local agent/temp clutter
+.opencode/
+*.log
+.env.local
+
