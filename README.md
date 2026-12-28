@@ -1,108 +1,341 @@
-# CareSync — Server (Express + MongoDB REST API)
+# CareSync — Healthcare Booking & Telehealth Backend
 
-Backend for **CareSync**, a next-generation telehealth and specialist care booking platform. It powers specialist discovery, double-booking-free slot management, Stripe Checkout payments (webhook-free verification), digital prescriptions, role-based dashboards, MongoDB aggregation analytics, and a Gemini-powered AI Health Assistant.
+\<p align="center">
+&#x20; \<strong>Secure APIs. Reliable Booking. Intelligent Healthcare.\</strong>
+\</p>
 
-**Live URL:** `<add after deployment>`
+\<p align="center">   Node.js and Express backend for the CareSync healthcare booking and telehealth platform. \</p>
 
-## Tech Stack
+\<p align="center">   \<a href="[https://caresync-bony.vercel.app](https://caresync-bony.vercel.app)">Live Website\</a> |   \<a href="[https://github.com/BonyAminAIUB/CareSync-Client](https://github.com/BonyAminAIUB/CareSync-Client)">Client Repository\</a> |   \<a href="[https://github.com/BonyAminAIUB/CareSync-Server](https://github.com/BonyAminAIUB/CareSync-Server)">Server Repository\</a> \</p>
 
-- Node.js (ES Modules) + Express 5
-- MongoDB native driver (shared database with BetterAuth on the client)
-- BetterAuth remote JWKS verification (`jose`)
-- Stripe Checkout (dynamic `price_data`, webhook-free verification)
-- Google Gemini via `@google/genai` (server-side only) with keyword triage fallback
-- Vercel serverless-ready (`vercel.json`)
+---
 
-## Architecture
+## 📌 Project Overview
 
+CareSync Server is the backend API for the CareSync healthcare booking and telehealth platform.
+
+It is built using Node.js and Express.js and provides REST API endpoints for authentication verification, doctor management, specialist discovery, appointment booking, payment processing, patient consultation records, and platform analytics.
+
+The server uses MongoDB for persistent data storage and supports role-based authorization for Patients, Doctors/Operators, and Administrators.
+
+It also integrates Stripe for secure payment processing and Google Gemini for AI-powered initial health guidance.
+
+## 🌐 Project Links
+
+| Resource          | Link                                                               |
+| ----------------- | ------------------------------------------------------------------ |
+| Live Website      | [CareSync](https://caresync-bony.vercel.app)                       |
+| Client Repository | [CareSync-Client](https://github.com/BonyAminAIUB/CareSync-Client) |
+| Server Repository | [CareSync-Server](https://github.com/BonyAminAIUB/CareSync-Server) |
+
+## ✨ Backend Features
+
+### 🔐 Authentication & Authorization
+
+- BetterAuth authentication integration.
+- JWT-based authentication verification.
+- Role-based authorization middleware.
+- Secure access to protected API endpoints.
+- Patient, Doctor/Operator, and Admin access control.
+- Authentication validation for private resources.
+
+### 👨‍⚕️ Specialist Management
+
+- Manage doctor and specialist profiles.
+- Retrieve specialist information.
+- Search doctors by name, department, and location.
+- Filter specialists by consultation fees and other criteria.
+- Support sorting and pagination.
+- Doctor verification and approval workflows.
+- Manage specialist availability and consultation modes.
+
+### 📅 Appointment Management
+
+- Create and manage consultation slots.
+- Retrieve available appointment schedules.
+- Book specialist consultations.
+- Prevent appointment slot collisions.
+- Protect against duplicate confirmed bookings.
+- Update appointment status.
+- Cancel eligible appointments.
+- Manage patient consultation queues.
+
+### 💳 Payment Processing
+
+- Stripe Checkout integration.
+- Secure payment session creation.
+- Server-side payment verification.
+- Payment success, failure, and cancellation handling.
+- Store transaction IDs and booking references.
+- Track payment status and transaction history.
+- Support payment records and invoice data.
+
+### 🤖 AI Health Assistant
+
+- Google Gemini API integration.
+- Initial symptom guidance.
+- Healthcare department recommendations.
+- Specialist recommendation support.
+- AI response processing through backend endpoints.
+- Healthcare safety disclaimer support.
+
+### 📊 Analytics & Reporting
+
+- MongoDB aggregation pipelines.
+- Doctor appointment analytics.
+- Total revenue calculation.
+- Monthly appointment statistics.
+- Patient feedback and average rating analysis.
+- Admin platform-wide analytics.
+- Doctor earnings and consultation statistics.
+
+### 🩺 Consultation Records
+
+- Manage patient consultation records.
+- Store consultation notes.
+- Support digital prescription data.
+- Track consultation progress.
+- Retrieve appointment-related medical information for authorized users.
+
+### 🛡️ Admin Operations
+
+- Verify doctor credentials.
+- Approve or reject specialist applications.
+- Manage user roles.
+- Suspend and reactivate accounts.
+- Manage medical departments.
+- Monitor appointments and payments.
+- Generate platform analytics.
+
+## 🧰 Technology Stack
+
+| Technology              | Purpose                           |
+| ----------------------- | --------------------------------- |
+| Node.js                 | Backend runtime                   |
+| Express.js              | REST API framework                |
+| JavaScript / TypeScript | Backend development               |
+| MongoDB                 | Database                          |
+| BetterAuth              | Authentication integration        |
+| JWT / JWKS              | Authentication token verification |
+| Stripe                  | Payment processing                |
+| Google Gemini API       | AI integration                    |
+| REST API                | Client-server communication       |
+| Vercel / Node Hosting   | Deployment                        |
+
+## 🏗️ Backend Architecture
+
+```text
+             CareSync Client
+                 (Next.js)
+                    |
+                    |
+                 REST API
+                    |
+                    |
+             CareSync Server
+            (Node.js + Express)
+                    |
+        ┌───────────┼───────────┐
+        |           |           |
+        |           |           |
+     MongoDB      Stripe      Gemini
+     Database     Payments    AI API
 ```
-caresync-server/
-├── server.js                  # Boots DB + listener locally (not in production); exports app
-├── vercel.json                # Routes all requests to server.js
-├── scripts/seed.js            # Idempotent realistic seed (verifies all image URLs)
-└── src/
-    ├── app.js                 # CORS, JSON, health check, DB middleware, routes, 404 + error handler
-    ├── config/                # db.js (shared DB name), stripe.js, indexes.js
-    ├── middleware/            # databaseMiddleware, verifyToken, verifyRole, errorHandler
-    ├── utils/helpers.js       # CLIENT_URL normalization, date/time/booking helpers
-    └── module/
-        ├── user/              # Profile + saved specialists (bookmarks)
-        ├── department/        # Public departments + doctor counts
-        ├── doctor/            # Compound search/filter/sort/pagination, reviews, operator profile
-        ├── slot/              # Public availability + operator CRUD with overlap protection
-        ├── appointment/       # Booking, cancellation, queue, attendance, status flow, prescriptions
-        ├── payment/           # Stripe checkout session, verify-session, cancel/fail, history
-        ├── analytics/         # Operator aggregation pipeline ($match/$group/$project/$facet)
-        ├── admin/             # Verification, users, transactions, departments, support tickets, analytics
-        ├── ai/                # Gemini triage + department detection + live specialists + fallback
-        └── contact/           # Public support tickets
+
+The backend processes incoming requests, verifies authentication, applies role-based authorization, performs database operations, and integrates with external services.
+
+## 💻 Installation & Setup
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- MongoDB Atlas or local MongoDB
+- Stripe account
+- Google Gemini API key
+
+### 1. Clone the Server Repository
+
+```bash
+git clone https://github.com/BonyAminAIUB/CareSync-Server.git
+
+cd CareSync-Server
 ```
 
-Each module follows the pattern **route** (HTTP + middleware) → **controller** (validation + responses) → **model** (MongoDB queries only).
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and fill in values (never commit `.env`):
-
-| Variable | Description |
-| --- | --- |
-| `MONGODB_URI` | MongoDB connection string (shared with the client; DB name extracted or defaults to `caresync`) |
-| `CLIENT_URL` | Client origin, e.g. `http://localhost:3000` (used for CORS, JWKS, Stripe redirects) |
-| `PORT` | Local server port (default `8000`) |
-| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_...` / live key) — server only |
-| `GEMINI_API_KEY` | Gemini API key — server only |
-| `GEMINI_MODEL` | Optional model override (defaults to `gemini-2.5-flash`) |
-
-The shared database name is extracted from `MONGODB_URI` (or defaults to `caresync`) — matching the client's BetterAuth config so users, sessions, roles, and app data always align.
-
-## Local Setup
+### 2. Install Dependencies
 
 ```bash
 npm install
-npm run seed     # idempotent realistic data + image URL verification
-npm run dev      # nodemon server.js on http://localhost:8000
 ```
 
-Production start: `npm start`. Seed: `npm run seed`.
+### 3. Configure Environment Variables
 
-## Seed Credentials
+Create a `.env` file in the root directory.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@caresync.com` | `Admin@1234` |
-| Doctor / Operator (Verified — Cardiology) | `dr.sarah@caresync.com` | `Doctor@1234` |
-| Doctor / Operator (Verified — Neurology) | `dr.arjun@caresync.com` | `Doctor@1234` |
-| Doctor / Operator (Pending verification) | `dr.nadia@caresync.com` | `Doctor@1234` |
-| Patient | `patient@caresync.com` | `Patient@1234` |
+```env
+MONGODB_URI=
 
-Additional seeded patients (`tanjila`, `rakib`, `sakib`, `nasrin`, `mahmud` at `@caresync.com`) also use `Patient@1234`.
+CLIENT_URL=http://localhost:3000
 
-## Key Features & API Summary
+PORT=8000
 
-| Area | Endpoints |
-| --- | --- |
-| Health | `GET /` |
-| Departments | `GET /api/departments`, `GET /api/departments/:idOrSlug` |
-| Doctors | `GET /api/doctors` (search, department, minFee, maxFee, location, mode, featured, sort, page, limit), `GET /api/doctors/featured`, `GET /api/doctors/:id`, `GET/POST /api/doctors/:id/reviews`, `GET/PUT /api/doctors/me` |
-| Slots | `GET /api/slots?doctorId=&date=`, `GET /api/slots/mine`, `POST /api/slots`, `PUT /api/slots/:id`, `DELETE /api/slots/:id` |
-| Appointments | `GET/POST /api/appointments`, `GET /api/appointments/:id`, `PATCH /api/appointments/:id/{cancel,attendance,status,consultation}` |
-| Payments | `POST /api/payments/{create-checkout-session,verify-session,cancel,fail}`, `GET /api/payments/my` |
-| Analytics | `GET /api/analytics/operator` (`verifyToken` + operator) |
-| Admin | `GET /api/admin/{doctors,users,appointments,transactions,analytics,departments,contact}` + mutation routes (strictly `verifyToken` + `verifyAdmin`) |
-| AI Assistant | `POST /api/ai/chat` (Gemini triage + department match + verified specialists + fallback; never a raw 500) |
-| Contact | `POST /api/contact` |
-| Users | `GET/PATCH /api/users/me`, `GET /api/users/bookmarks`, `POST/DELETE /api/users/bookmarks/:doctorId` |
+STRIPE_SECRET_KEY=
 
-### Technical Highlights
+GEMINI_API_KEY=
+```
 
-1. **Aggregation pipelines** — Operator and admin analytics use `$match`, `$group`, `$facet`, and `$project` for revenue, appointment counts, monthly volume/trend, average rating, users by role, and top specialties.
-2. **Slot collision & double-booking prevention** — Overlapping slot windows are rejected with `409`. Booking/checkout checks active bookings and 15-minute `Pending` holds; a MongoDB partial unique index on `appointments.slotId` (for `Confirmed` / `In-Progress` / `Completed`) enforces it at database level. Paid sessions that lose a race are never double-booked and are flagged for refund review.
-3. **Role-based authorization** — All protected routes use `verifyToken` (BetterAuth JWKS + live MongoDB user lookup, immediate suspension enforcement) plus `verifyRole` helpers (`401` unauthenticated, `403` wrong role).
-4. **Compound search & pagination** — `GET /api/doctors` supports regex search across multiple fields, fee range, department, location, consultation mode, featured flag, five sort modes, and `page`/`limit` (`limit` max 50) with full pagination metadata.
-5. **Stripe checkout** — Dynamic `price_data` in USD, complete metadata on both the session and PaymentIntent, no webhook needed (`verify-session` is idempotent), server-authoritative pricing, and safe cancel/fail handlers that never downgrade a paid booking.
+### Environment Variable Description
 
-## Deployment Checklist
+| Variable            | Description                            |
+| ------------------- | -------------------------------------- |
+| `MONGODB_URI`       | MongoDB database connection string     |
+| `CLIENT_URL`        | Frontend origin for CORS and redirects |
+| `PORT`              | Backend server port                    |
+| `STRIPE_SECRET_KEY` | Stripe secret API key                  |
+| `GEMINI_API_KEY`    | Google Gemini API key                  |
 
-- Set `MONGODB_URI`, `CLIENT_URL` (deployed client URL), `STRIPE_SECRET_KEY`, `GEMINI_API_KEY` on Vercel.
-- Ensure the client's `NEXT_PUBLIC_SERVER_URL` points to the deployed server URL and `BETTER_AUTH_URL` / trusted origins match the deployed client URL.
-- Run `npm run seed` once against the production database if demo data is desired.
+### 4. Start the Development Server
+
+```bash
+npm run dev
+```
+
+The backend should run at:
+
+[http://localhost:8000](http://localhost:8000)
+
+### 5. Start the Production Server
+
+```bash
+npm start
+```
+
+If the repository uses a different start script, check the `scripts` section in `package.json`.
+
+## 🔑 Demo Credentials
+
+| Role              | Email                                            | Password        |
+| ----------------- | ------------------------------------------------ | --------------- |
+| Admin             | [admin@caresync.com](mailto\:admin@caresync.com) | Admin\@1234     |
+| Doctor / Operator | Use seeded doctor account                        | Seeded password |
+| Patient           | Use seeded patient account                       | Seeded password |
+
+These accounts depend on the database seed data and deployed application configuration.
+
+## 🗄️ Database
+
+CareSync uses MongoDB for healthcare application data.
+
+The backend manages:
+
+- User authentication records.
+- Doctor and specialist profiles.
+- Medical departments.
+- Consultation slots.
+- Appointment bookings.
+- Payment transactions.
+- Consultation notes.
+- Digital prescription records.
+- Reviews and ratings.
+- Support tickets.
+- Analytics and reporting data.
+
+## 🛡️ Technical Challenges
+
+### 1. MongoDB Aggregation Pipeline
+
+The backend uses MongoDB aggregation to support analytical endpoints.
+
+Aggregation operations such as `$match`, `$group`, and `$project` help calculate:
+
+- Total revenue.
+- Monthly appointment volume.
+- Doctor-wise appointment statistics.
+- Average patient ratings.
+- Platform-wide booking metrics.
+
+### 2. Slot Collision & Double-Booking Prevention
+
+Before confirming an appointment, the backend checks whether the requested doctor, date, and time slot are already booked.
+
+The system rejects conflicting booking requests with an appropriate error response.
+
+### 3. Role-Based Token Middleware
+
+Protected endpoints validate authentication tokens and user roles.
+
+Unauthorized users should receive:
+
+- `401 Unauthorized` for missing or invalid authentication.
+- `403 Forbidden` for insufficient permissions.
+
+### 4. Compound Query, Filtering & Pagination
+
+The backend supports specialist discovery using multiple filters.
+
+Search functionality can include:
+
+- Department.
+- Consultation fee range.
+- Location.
+- Specialist name.
+- Consultation availability.
+
+Server-side sorting, `.skip()`, and `.limit()` help manage large datasets efficiently.
+
+## 🔒 Security
+
+- Sensitive environment variables are kept outside source code.
+- MongoDB credentials remain private.
+- Stripe secret keys are handled securely.
+- Gemini API keys are stored in environment variables.
+- Authentication tokens are verified before accessing protected routes.
+- Role-based middleware restricts unauthorized access.
+- Payment status is verified on the backend.
+- CORS is configured for trusted frontend origins.
+- Input validation and proper error handling are used for API requests.
+- `.env` files must never be committed to GitHub.
+
+## 🚀 Deployment
+
+CareSync Server provides the backend API used by the live CareSync website.
+
+**Live Website:**
+[https://caresync-bony.vercel.app](https://caresync-bony.vercel.app)
+
+**Client Repository:**
+[https://github.com/BonyAminAIUB/CareSync-Client](https://github.com/BonyAminAIUB/CareSync-Client)
+
+**Server Repository:**
+[https://github.com/BonyAminAIUB/CareSync-Server](https://github.com/BonyAminAIUB/CareSync-Server)
+
+For deployment:
+
+1. Deploy the backend to a compatible Node.js hosting platform.
+2. Configure MongoDB connection variables.
+3. Configure Stripe and Gemini API keys.
+4. Set the frontend origin using `CLIENT_URL`.
+5. Configure CORS and production API URLs.
+6. Test authentication, booking, payments, and analytics endpoints.
+7. Verify that the live frontend communicates correctly with the backend.
+
+## ⚕️ Medical Disclaimer
+
+CareSync is a healthcare booking and telehealth coordination platform.
+
+AI-generated health information is intended for preliminary guidance only and does not replace professional medical advice, diagnosis, or treatment.
+
+Emergency symptoms require immediate professional medical attention.
+
+## 👨‍💻 Developer
+
+**Md Bony Amin**
+Computer Science & Engineering Student
+American International University-Bangladesh (AIUB)
+
+---
+
+\<p align="center">
+&#x20; \<strong>CareSync — Making Healthcare More Accessible Through Technology.\</strong>
+\</p>
